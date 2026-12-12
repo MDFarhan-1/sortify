@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Download Manager — Settings</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img
+            src="/icons/icon48.png"
+            alt=""
+            width="32"
+            height="32"
+            class="sidebar-logo"
+          />
+          <div>
+            <h1>Smart Download Manager</h1>
+            <span class="version-badge">v1.0.0</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Settings sections">
+          <button type="button" class="nav-btn is-active" data-tab="general">
+            General
+          </button>
+          <button type="button" class="nav-btn" data-tab="websites">Website Rules</button>
+          <button type="button" class="nav-btn" data-tab="filetypes">
+            File-Type Rules
+          </button>
+          <button type="button" class="nav-btn" data-tab="custom">
+            Custom Rules &amp; Priority
+          </button>
+          <button type="button" class="nav-btn" data-tab="history">
+            Download History
+          </button>
+        </nav>
+
+        <div class="sidebar-status">
+          <div class="status-row">
+            <span>Auto-organize</span>
+            <label class="switch">
+              <input type="checkbox" id="global-enabled-toggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="sidebar-note">
+            Decides destination folders before Chrome starts downloading.
+          </p>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <!-- GENERAL TAB -->
+        <section id="tab-general" class="tab-panel is-active">
+          <header class="panel-header">
+            <h2>General Settings</h2>
+            <p>Configure core extension behavior and Chrome's root download directory.</p>
+          </header>
+
+          <div class="card">
+            <h3>1. Configure Chrome's Root Download Directory</h3>
+            <p class="muted">
+              Chrome extensions cannot set an arbitrary root directory directly. Choose
+              your root folder once in Chrome settings (e.g. <code>D:\MyFiles</code>,
+              <code>/home/user/Downloads</code>, or <code>/Users/user/Downloads</code>),
+              and Smart Download Manager will save files into subfolders inside it.
+            </p>
+            <ol class="setup-steps">
+              <li>Open <strong>Chrome Settings &rarr; Downloads</strong>.</li>
+              <li>Set <strong>Location</strong> to your desired root download folder.</li>
+              <li>
+                Return here to customize website, file-type, and custom folder rules.
+              </li>
+            </ol>
+            <div class="actions-row">
+              <button
+                type="button"
+                class="btn btn-primary"
+                id="open-chrome-downloads-btn"
+              >
+                Open Chrome Download Settings
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>2. Default Fallback Destination</h3>
+            <p class="muted">
+              Files that do not match any website, custom, or file-type rule are saved in
+              this subfolder inside your Chrome download directory.
+            </p>
+            <form id="fallback-form" class="inline-form">
+              <div class="field">
+                <label for="fallback-input">Fallback subfolder</label>
+                <input id="fallback-input" type="text" placeholder="Others" required />
+                <span class="field-hint" id="fallback-preview"
+                  >Preview: Others/example.bin</span
+                >
+              </div>
+              <button type="submit" class="btn btn-primary">Save Fallback</button>
+            </form>
+          </div>
+
+          <div class="card danger-zone">
+            <h3>Reset Configuration</h3>
+            <p class="muted">
+              Restore default starter website rules, file-type categories, and the
+              <code>Others</code> fallback folder.
+            </p>
+            <button type="button" class="btn btn-danger" id="reset-defaults-btn">
+              Reset to Defaults
+            </button>
+          </div>
+        </section>
+
+        <!-- WEBSITE RULES TAB -->
+        <section id="tab-websites" class="tab-panel">
+          <header class="panel-header">
+            <h2>Website Rules</h2>
+            <p>
+              Route downloads by website domain, subdomain, and optional URL keyword (e.g.
+              <code>github.com</code> &rarr; <code>GitHub</code>).
+            </p>
+          </header>
+
+          <div class="card">
+            <h3 id="website-form-title">Add Website Rule</h3>
+            <form id="website-rule-form" class="grid-form">
+              <input type="hidden" id="website-rule-id" />
+              <div class="field">
+                <label for="website-name">Rule Name</label>
+                <input
+                  id="website-name"
+                  type="text"
+                  placeholder="University PDFs"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="website-domain">Domain / Subdomain</label>
+                <input
+                  id="website-domain"
+                  type="text"
+                  placeholder="university.edu"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="website-keyword">Optional URL Keyword</label>
+                <input id="website-keyword" type="text" placeholder="e.g. assignment" />
+              </div>
+              <div class="field">
+                <label for="website-dest">Destination Folder</label>
+                <input
+                  id="website-dest"
+                  type="text"
+                  placeholder="College/PDFs"
+                  required
+                />
+              </div>
+              <div class="field field-small">
+                <label for="website-priority">Priority</label>
+                <input
+                  id="website-priority"
+                  type="number"
+                  value="200"
+                  step="10"
+                  required
+                />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="website-submit-btn">
+                  Add Website Rule
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  id="website-cancel-btn"
+                  hidden
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Configured Website Rules</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Enabled</th>
+                    <th>Name</th>
+                    <th>Domain</th>
+                    <th>URL Keyword</th>
+                    <th>Destination</th>
+                    <th>Priority</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="website-rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- FILE-TYPE RULES TAB -->
+        <section id="tab-filetypes" class="tab-panel">
+          <header class="panel-header">
+            <h2>File-Type Rules</h2>
+            <p>
+              Classify downloads by file extension when no higher-priority website or
+              custom rule matches.
+            </p>
+          </header>
+
+          <div class="card">
+            <h3>Add File Extensions</h3>
+            <form id="filetype-add-form" class="inline-form">
+              <div class="field">
+                <label for="filetype-exts">Extensions (comma-separated)</label>
+                <input
+                  id="filetype-exts"
+                  type="text"
+                  placeholder="csv, tsv, parquet"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="filetype-dest">Destination Folder</label>
+                <input id="filetype-dest" type="text" placeholder="Work/Data" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Add Mapping</button>
+            </form>
+          </div>
+
+          <div id="filetype-categories" class="category-grid"></div>
+        </section>
+
+        <!-- CUSTOM RULES & PRIORITY TAB -->
+        <section id="tab-custom" class="tab-panel">
+          <header class="panel-header">
+            <h2>Custom Rules &amp; Priority</h2>
+            <p>
+              Rules are evaluated from highest priority to lowest. Higher-priority rules
+              override lower-priority rules and file-type mappings.
+            </p>
+          </header>
+
+          <div class="card">
+            <h3 id="custom-form-title">Add Custom Rule</h3>
+            <form id="custom-rule-form" class="grid-form">
+              <input type="hidden" id="custom-rule-id" />
+              <div class="field">
+                <label for="custom-name">Rule Name</label>
+                <input id="custom-name" type="text" placeholder="Resumes" required />
+              </div>
+              <div class="field">
+                <label for="custom-type">Condition Type</label>
+                <select id="custom-type">
+                  <option value="url">URL contains</option>
+                  <option value="filename">Filename contains</option>
+                  <option value="domain">Domain / Subdomain</option>
+                  <option value="extension">File extension</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="custom-condition">Matching Value</label>
+                <input id="custom-condition" type="text" placeholder="resume" required />
+              </div>
+              <div class="field">
+                <label for="custom-dest">Destination Folder</label>
+                <input
+                  id="custom-dest"
+                  type="text"
+                  placeholder="Documents/Resumes"
+                  required
+                />
+              </div>
+              <div class="field field-small">
+                <label for="custom-priority">Priority</label>
+                <input
+                  id="custom-priority"
+                  type="number"
+                  value="300"
+                  step="10"
+                  required
+                />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="custom-submit-btn">
+                  Add Custom Rule
+                </button>
+                <button type="button" class="btn btn-ghost" id="custom-cancel-btn" hidden>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>All Rules (Evaluation Order: Highest Priority First)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Enabled</th>
+                    <th>Priority</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Condition</th>
+                    <th>Destination</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="all-rules-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Rule Tester</h3>
+            <p class="muted">
+              Simulate how a download will be routed before downloading a real file.
+            </p>
+            <div class="grid-form">
+              <div class="field">
+                <label for="test-url">Download URL</label>
+                <input
+                  id="test-url"
+                  type="text"
+                  value="https://university.edu/files/assignment.pdf"
+                />
+              </div>
+              <div class="field">
+                <label for="test-referrer">Referrer Page URL (optional)</label>
+                <input
+                  id="test-referrer"
+                  type="text"
+                  placeholder="https://github.com/org/repo"
+                />
+              </div>
+              <div class="field">
+                <label for="test-filename">Filename</label>
+                <input id="test-filename" type="text" value="assignment.pdf" />
+              </div>
+            </div>
+            <div class="tester-result" id="tester-result"></div>
+          </div>
+        </section>
+
+        <!-- DOWNLOAD HISTORY TAB -->
+        <section id="tab-history" class="tab-panel">
+          <header class="panel-header">
+            <h2>Download History</h2>
+            <p>Recent downloads read directly from Chrome's download manager.</p>
+          </header>
+
+          <div class="card">
+            <div class="history-toolbar">
+              <input
+                id="history-search"
+                type="search"
+                placeholder="Filter by filename, domain, or folder..."
+              />
+              <button type="button" class="btn btn-ghost" id="history-refresh-btn">
+                Refresh
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Source Website</th>
+                    <th>Destination Folder</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./options.ts"></script>
+  </body>
+</html>
